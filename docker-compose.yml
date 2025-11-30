@@ -1,0 +1,37 @@
+version: '3.8'
+
+services:
+  comfyui:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: comfyui
+    restart: unless-stopped
+    ports:
+      - "8188:8188"
+    volumes:
+      # Mount models directory for persistence
+      - ./models:/app/ComfyUI/models
+      # Mount output directory for generated images
+      - ./output:/app/ComfyUI/output
+      # Mount input directory for input images
+      - ./input:/app/ComfyUI/input
+      # Mount custom nodes directory
+      - ./custom_nodes:/app/ComfyUI/custom_nodes
+    environment:
+      - NVIDIA_VISIBLE_DEVICES=all
+      - NVIDIA_DRIVER_CAPABILITIES=compute,utility
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8188/"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
